@@ -1,10 +1,6 @@
 
 # 新概念英语 · 全四册在线点读系统
 
-[![Stars](https://img.shields.io/github/stars/ichochy/nce.svg?style=social)](https://github.com/ichochy/nce/stargazers)
-[![License](https://img.shields.io/github/license/ichochy/nce)](https://github.com/ichochy/nce/blob/main/LICENSE)
-[![Live](https://img.shields.io/badge/Live-在线体验-brightgreen)](http://nce.ichochy.com)
-
 **《New Concept English》** 全四册在线课文朗读、**单句点读**、中英对照，随时随地自学英语！
 
 ---
@@ -18,7 +14,7 @@
 - 📱 **响应式设计**：手机、平板、电脑均可流畅使用
 - 🚀 **无需安装**：浏览器直接访问，随时学习
 
-**在线体验**：👉 **[https://nce.ichochy.com](https://nce.ichochy.com)**
+**在线体验**：👉 **[https://clohello.com](https://clohello.com)**
 
 ---
 
