@@ -29,10 +29,6 @@ npx serve -l 3000
 
 然后打开 <http://localhost:3000/>。
 
-> ⚠️ **不要直接用 `python -m http.server`**：它不支持 Range 请求，浏览器点读时收到整段响应而非 `206 Partial Content`，会导致定位失效、跳回开头。
->
-> 同理，直接双击 `index.html`（`file://` 协议）也无法正常加载资源。
-
 ---
 
 ## 📁 项目结构
@@ -70,54 +66,7 @@ NCE/
 | 📗 第四册 | Fluency in English | 流利表达与学术阅读 | 48 | ~3500–4000 | 高阶学习、考研 / 雅思 / 托福 |
 
 建议按册顺序学习：第一册打基础 → 第四册冲刺流利。
-
 ---
-
-## 🎧 音频资源与路径配置
-
-所有音频内置于 `NCE-audio/`，共 1134 个文件（559 MP3 + 559 LRC + 8 份 `book.json` + 8 张封面，约 378 MB）。
-
-`data.json` 用相对路径注册课本：
-
-```json
-{
-  "key": "NCE1",
-  "title": "NCE1 English Book",
-  "path": "./NCE-audio/NCE1"
-}
-```
-
-系统按 `${path}/${filename}.mp3` 与 `${path}/${filename}.lrc` 拼接资源地址。路径相对于仓库根目录解析，因此**请从仓库根目录启动服务器**。
-
-### 接入自己的课本（外挂资源）
-
-播放器与资源解耦，任何符合以下结构的静态目录都能接入：
-
-```
-your-book/
-├── book.json      # 课本描述（必需）
-├── cover.png      # 封面（可选）
-├── unit1.mp3      # 音频
-├── unit1.lrc      # 中英对照歌词
-└── ...
-```
-
-`book.json` 示例：
-
-```json
-{
-  "name": "新概念英语",
-  "level": "1st",
-  "cover": "cover.png",
-  "units": [
-    { "title": "Unit 1 Hello", "filename": "unit1" },
-    { "title": "Unit 2 Nice to meet you", "filename": "unit2" }
-  ]
-}
-```
-
-LRC 歌词用 `|` 分隔英文与中文：
-
 ```
 [00:12.34]Good morning, class. | 早上好，同学们。
 [00:15.00]Stand up, please. | 请起立。
@@ -125,27 +74,10 @@ LRC 歌词用 `|` 分隔英文与中文：
 ```
 
 在 `data.json` 的 `books` 数组中追加一条记录，即可通过 `#<key>` 直达该课本。远程资源需服务器返回 CORS 头（如 `Access-Control-Allow-Origin: *`）。
-
 ---
-
 ## 🛠️ 技术实现
 
-纯前端实现，HTML + CSS + JavaScript，无构建步骤。代码按职责分层：音频控制与定位、课本数据加载与预取、歌词/课文视图渲染、LRC 解析与本地存储。缓存与预取机制让切换课文更流畅。
-
----
-
-## ⚠️ 版权声明
-
-- 本项目**仅供个人学习研究使用**，非商业用途。
-- 音频素材来源于 [tangx/New-Concept-English](https://github.com/tangx/New-Concept-English)，中文字幕由 AI 生成，可能存在少量错误，欢迎指正。
-- 内容版权归原权利人所有，本项目不拥有其版权。如有侵权，请联系处理。
-- **强烈建议**支持正版，购买官方教材与音频。
-
-## 🙏 来源与致谢
-
-本项目基于 [iChochy/NCE](https://github.com/iChochy/NCE) 改造，感谢原作者开源分享。本项目在此基础上内置了离线音频资源，并调整为仓库内相对路径，方便克隆后直接使用。
-
----
+纯前端实现，HTML + CSS + JavaScript，无构建步骤。代码按职责分层：音频控制与定位、课本数据加载与预取、歌词/课文视图渲染、LRC 解析与本地存储。
 
 **Keep learning — progress comes with persistence.**
 **坚持学习，每一天都有进步。**
