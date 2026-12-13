@@ -1,87 +1,113 @@
+# 新概念英语 · 全四册点读系统
 
-# 新概念英语 · 全四册在线点读系统
-
-**《New Concept English》** 全四册在线课文朗读、**单句点读**、中英对照，随时随地自学英语！
-
----
-
-### ✨ 主要功能
-
-- 🎧 **美音课文朗读**：流畅自然的原版音频
-- 📍 **单句点读**：点击任意句子即可跟读练习
-- 🔁 **跟读模式**：逐句播放，每句后停留 1.2 倍句长时间，留出跟读间隙
-- 📖 **中英对照**：逐句显示中英文，便于理解
-- 📱 **响应式设计**：手机、平板、电脑均可流畅使用
-- 🚀 **无需安装**：浏览器直接访问，随时学习
-
-**在线体验**：👉 **[https://clohello.com](https://clohello.com)**
+《New Concept English》全四册在线点读播放器：**单句点读、跟读练习、中英对照**。音频与字幕已内置在仓库中，克隆即可离线使用，无需再配置远程资源。
 
 ---
 
-### 📸 截图
+## ✨ 功能特性
 
-![pc.jpg](screenshot/pc.png)
-
-![mobile.jpg](screenshot/mobile.png)
-
-### 📚 四册学习指南
-
-#### 📕 第一册：《First Things First》
-**目标**：打好语音与基础  
-**课数**：144课 | **词汇量**：约 600 词  
-适合 **零基础** 学习者，建立语感和正确发音。
-
-#### 📘 第二册：《Practice and Progress》
-**目标**：语法体系与听说读写同步提升  
-**课数**：96课 | **词汇量**：约 1500 词  
-适合有基础的学习者，系统梳理语法。
-
-#### 📙 第三册：《Developing Skills》
-**目标**：进阶阅读与复杂句型  
-**课数**：60课 | **词汇量**：约 2500 词  
-适合想提高综合能力、阅读原版材料的学习者。
-
-#### 📗 第四册：《Fluency in English》
-**目标**：接近流利表达与学术阅读  
-**课数**：48课 | **词汇量**：约 3500–4000 词  
-适合高阶学习者、考研/雅思/托福备考。
-
-**推荐学习路径**：按册顺序学习 → 第一册打基础 → 第四册冲刺流利。
+| 功能 | 说明 |
+|---|---|
+| 🎧 双音源朗读 | 美音（NCE1–4）与 1985 英音（NCE1(85)–NCE4(85)），共 8 套、559 课 |
+| 📍 单句点读 | 点击任意句子，音频立即定位到该句播放 |
+| 🔁 跟读模式 | 逐句播放并留出约 1.2 倍句长的跟读间隙 |
+| 📖 中英对照 | 逐句显示英文与中文译文 |
+| 💾 离线可用 | 音频、字幕全部随仓库分发，不依赖外部站点 |
+| 📱 响应式布局 | 手机、平板、电脑均可使用 |
+| 🎨 主题与记忆 | 支持主题切换，自动记忆上次选择的课本与播放设置 |
 
 ---
 
-### 🛠️ 技术与资源
+## 🚀 本地运行
 
-- **前端**：HTML + CSS + JavaScript（纯静态实现）
-- **音频来源**：美音音频来自 [tangx/New-Concept-English](https://github.com/tangx/New-Concept-English)
-- **中文字幕**：由 Gemini AI 生成（已尽力优化，但可能存在少量错误，欢迎大家指正与贡献）
-- **翻译脚本**：作者自研 Python 工具 [iGSTT](https://ichochy.com/posts/shell/20251015.html)
+播放器是纯静态项目，但**必须通过 HTTP 访问**，且服务器需要支持 **HTTP Range 请求**，否则点击句子时无法定位，会从头播放。
+
+```bash
+# 在仓库根目录启动（推荐，serve 支持 Range）
+npx serve -l 3000
+```
+
+然后打开 <http://localhost:3000/>。
+
+> ⚠️ **不要直接用 `python -m http.server`**：它不支持 Range 请求，浏览器点读时收到整段响应而非 `206 Partial Content`，会导致定位失效、跳回开头。
+>
+> 同理，直接双击 `index.html`（`file://` 协议）也无法正常加载资源。
 
 ---
 
+## 📁 项目结构
 
-## 📦 外挂资源
+```
+NCE/
+├── index.html              # 播放器入口
+├── data.json               # 课本注册与路径配置
+├── css/                    # 样式
+├── js/
+│   ├── main.js             # 应用装配
+│   ├── ReadingSystem.js    # 点读 / 跟读核心逻辑
+│   ├── config.js
+│   ├── player/             # 音频控制（含 seek 定位）
+│   ├── services/           # 课本数据加载与预取
+│   ├── ui/                 # 歌词、课文、菜单、主题等视图
+│   └── utils/              # LRC 解析、存储、DOM 工具
+├── NCE-audio/              # 内置音频与字幕（离线资源）
+│   ├── NCE1/  NCE2/  NCE3/  NCE4/              # 美音
+│   └── NCE1(85)/ ... NCE4(85)/                  # 1985 英音
+└── screenshot/             # 界面截图
+```
 
-系统的核心设计：**播放器与资源完全解耦**。一份学习资源就是一个可静态托管的目录，包含 `book.json` 描述文件、每课的 MP3 音频与 LRC 歌词。
+每个课本目录包含一份 `book.json`、封面图，以及每课成对的 `.mp3` 与 `.lrc` 文件。
 
-### 目录结构
+---
+
+## 📚 四册学习指南
+
+| 分册 | 书名 | 目标 | 课数 | 词汇量 | 适合人群 |
+|---|---|---|---:|---:|---|
+| 📕 第一册 | First Things First | 打好语音与基础 | 144 | ~600 | 零基础，建立语感与发音 |
+| 📘 第二册 | Practice and Progress | 语法体系与听说读写 | 96 | ~1500 | 有基础，系统梳理语法 |
+| 📙 第三册 | Developing Skills | 进阶阅读与复杂句型 | 60 | ~2500 | 提升综合能力与原版阅读 |
+| 📗 第四册 | Fluency in English | 流利表达与学术阅读 | 48 | ~3500–4000 | 高阶学习、考研 / 雅思 / 托福 |
+
+建议按册顺序学习：第一册打基础 → 第四册冲刺流利。
+
+---
+
+## 🎧 音频资源与路径配置
+
+所有音频内置于 `NCE-audio/`，共 1134 个文件（559 MP3 + 559 LRC + 8 份 `book.json` + 8 张封面，约 378 MB）。
+
+`data.json` 用相对路径注册课本：
+
+```json
+{
+  "key": "NCE1",
+  "title": "NCE1 English Book",
+  "path": "./NCE-audio/NCE1"
+}
+```
+
+系统按 `${path}/${filename}.mp3` 与 `${path}/${filename}.lrc` 拼接资源地址。路径相对于仓库根目录解析，因此**请从仓库根目录启动服务器**。
+
+### 接入自己的课本（外挂资源）
+
+播放器与资源解耦，任何符合以下结构的静态目录都能接入：
 
 ```
 your-book/
-├── book.json          # 课本描述文件（必需）
-├── cover.png          # 课本封面（可选）
-├── unit1.mp3          # 课文音频
-├── unit1.lrc          # 课文歌词（中英对照）
-├── unit2.mp3
-└── unit2.lrc
+├── book.json      # 课本描述（必需）
+├── cover.png      # 封面（可选）
+├── unit1.mp3      # 音频
+├── unit1.lrc      # 中英对照歌词
+└── ...
 ```
 
-### book.json
+`book.json` 示例：
 
 ```json
 {
   "name": "新概念英语",
-  "level": "1 st",
+  "level": "1st",
   "cover": "cover.png",
   "units": [
     { "title": "Unit 1 Hello", "filename": "unit1" },
@@ -90,11 +116,7 @@ your-book/
 }
 ```
 
-系统按 `${bookPath}/${filename}.mp3` 与 `${bookPath}/${filename}.lrc` 拼接资源地址。
-
-### LRC 歌词格式
-
-标准 LRC 时间标签，`|` 分隔英文与中文：
+LRC 歌词用 `|` 分隔英文与中文：
 
 ```
 [00:12.34]Good morning, class. | 早上好，同学们。
@@ -102,86 +124,28 @@ your-book/
 [00:18.50]Sit down, please. | 请坐。
 ```
 
-- 时间标签支持 `[mm:ss.xx]` 或 `[mm:ss.xxx]`
-- `|` 左侧为英文、右侧为中文（中文可省略）
-- `#` 开头的行视为注释，空行自动忽略
-
-### 接入自己的资源
-
-1. **准备资源**：按上述结构生成 `book.json`、MP3 与 LRC 文件，托管到任意支持 CORS 的静态服务器（GitHub Pages、Vercel、OSS、Nginx 等）
-2. **注册课本**：在 `data.json` 的 `books` 数组中添加一条记录：
-
-   ```json
-   {
-     "key": "MYBOOK",
-     "title": "My English Book",
-     "path": "https://your-domain.com/your-book"
-   }
-   ```
-
-3. **访问**：部署播放器后，通过 `https://your-player.com/#MYBOOK` 直达该课本
-
-> ⚠️ 资源服务器需返回 CORS 头（如 `Access-Control-Allow-Origin: *`），否则浏览器会拦截跨域请求 `book.json` 与 LRC 文件。
-
+在 `data.json` 的 `books` 数组中追加一条记录，即可通过 `#<key>` 直达该课本。远程资源需服务器返回 CORS 头（如 `Access-Control-Allow-Origin: *`）。
 
 ---
 
-### ⚠️ 说明与版权
+## 🛠️ 技术实现
+
+纯前端实现，HTML + CSS + JavaScript，无构建步骤。代码按职责分层：音频控制与定位、课本数据加载与预取、歌词/课文视图渲染、LRC 解析与本地存储。缓存与预取机制让切换课文更流畅。
+
+---
+
+## ⚠️ 版权声明
 
 - 本项目**仅供个人学习研究使用**，非商业用途。
-- 所有内容来源于互联网，我们不拥有版权。
-- 如有侵权，请联系 [qim.dev@icloud.com](mailto:qim.dev@icloud.com) 及时处理。
+- 音频素材来源于 [tangx/New-Concept-English](https://github.com/tangx/New-Concept-English)，中文字幕由 AI 生成，可能存在少量错误，欢迎指正。
+- 内容版权归原权利人所有，本项目不拥有其版权。如有侵权，请联系处理。
 - **强烈建议**支持正版，购买官方教材与音频。
 
----
+## 🙏 来源与致谢
 
-### 🤝 如何贡献
-
-欢迎大家一起完善这个项目！
-
-- 提交 Issue 反馈翻译错误、功能建议
-- Pull Request 改进代码、修正字幕、添加新功能
-- 分享给更多英语学习者
+本项目基于 [iChochy/NCE](https://github.com/iChochy/NCE) 改造，感谢原作者开源分享。本项目在此基础上内置了离线音频资源，并调整为仓库内相对路径，方便克隆后直接使用。
 
 ---
 
-## ☕ 支持与打赏
-如果这个项目或内容曾对您有所帮助，欢迎给予一点支持：
-- ⭐ **点一个 Star，鼓励项目持续维护**
-- ☕ **请我喝杯咖啡或打赏一点生命值（可选）**
-
-![Sponsor](https://image.ichochy.com/sponsor.jpg)
-
-感谢每一位使用、关注、反馈和支持我的朋友。  
-每一个 **Star** 和鼓励，都是我继续坚持下去的动力 ❤️  
-
-我是一个 80 后程序员，目前正在与白血病（CMML）抗争。  
-继续维护项目、分享技术，希望这些内容能够持续帮助更多朋友。  
-
-感谢您的认可与善意，祝您一切顺利！  
-
----
-
-**Keep learning — progress comes with persistence.**  
+**Keep learning — progress comes with persistence.**
 **坚持学习，每一天都有进步。**
-
----
-
-## 推荐  
-### AI 聚合平台
-#### 支持 Claude、OpenAI、Grok、Gemini、DeepSeek 等……
-ZenMux：[API 聚合平台](https://mleo.site/api)
-
-### VPS
-#### 泰国、印尼、菲律宾、马来西亚、亚太等……
-Lightnode：[1C2G-$7.71/Month](https://mleo.site/vps)
-
----
-
-**作者**：iChochy  
-**Blog**：https://ichochy.com  
-**Email**：qim.dev@icloud.com  
-**GitHub**：https://github.com/iChochy/NCE
-
-
-
